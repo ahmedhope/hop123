@@ -112,7 +112,7 @@ canvas{width:100%;height:230px}
 
   <h2 class="sec" id="offers">عروض النهاردة</h2><p class="sub">عروض تجريبية للعرض، صاحب المتجر يغيرها من لوحة الإداري في النسخة الحقيقية.</p>
   <div class="offers">
-    <div class="offer"><b>خصم 10%</b><span>بكوبون WELCOME10 على أول طلب</span></div>
+    <div class="offer"><b>خصم 10%</b><span>بكوبون WELCOME10 على أول طلب</span><div id="countdown" style="font-weight:900;margin-top:8px"></div></div>
     <div class="offer"><b>شحن مجاني</b><span>بكوبون FREESHIP للطلبات فوق 1,000 جنيه</span></div>
     <div class="offer"><b>خصومات لحد 30%</b><span>على منتجات مختارة، شوف السعر قبل وبعد</span></div>
   </div>
@@ -171,7 +171,7 @@ canvas{width:100%;height:230px}
   <div id="cartItems"></div>
   <div class="field"><label>كوبون خصم (جرب WELCOME10 أو FREESHIP)</label>
   <div style="display:flex;gap:8px"><input id="coupon" placeholder="اكتب الكوبون" style="flex:1;border:1px solid #d8d2c7;border-radius:12px;padding:12px"><button class="mini" onclick="applyCoupon()">تطبيق</button></div></div>
-  <div class="totals" id="cartTotals"></div>
+  <div id="shipBar" style="margin:14px 0"></div><div class="totals" id="cartTotals"></div>
   <h3 style="margin-top:24px">بيانات الطلب</h3>
   <div class="field"><label>الاسم</label><input id="cName" placeholder="اسمك الكامل"></div>
   <div class="field"><label>رقم الموبايل / واتساب</label><input id="cPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
@@ -296,6 +296,8 @@ function renderCart(){
     <div class="qty"><button onclick="chQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="chQty(${i},1)">+</button></div>
     <button class="mini danger" onclick="rmItem(${i})">حذف</button></div><b>${fmt(x.p.price*x.qty)}</b></div>`).join("")
     :`<p style="color:var(--mut);text-align:center;padding:26px">السلة فاضية، ضيف منتجات الأول.</p>`;
+  const remain=Math.max(0,1000-m.sub),pct=Math.min(100,Math.round(m.sub/10));
+  $("shipBar").innerHTML=m.sub?`<div style="font-weight:800;font-size:14px">${remain?"ضيف منتجات بـ "+fmt(remain)+" كمان وخد شحن مجاني بكوبون FREESHIP":"مبروك! وصلت لحد الشحن المجاني، استخدم كوبون FREESHIP"}</div><div style="background:#e5e7eb;border-radius:99px;height:12px;margin-top:6px;overflow:hidden"><div style="background:var(--ok);height:100%;width:${pct}%;transition:.3s"></div></div>`:"";
   $("cartTotals").innerHTML=`<div><span>المجموع الفرعي</span><b>${fmt(m.sub)}</b></div>
   ${m.disc?`<div style="color:var(--ok)"><span>خصم الكوبون ${couponApplied}</span><b>− ${fmt(m.disc)}</b></div>`:""}
   <div><span>الشحن (تجريبي)</span><b>${m.ship?fmt(m.ship):"مجاني"}</b></div>
@@ -446,6 +448,10 @@ function addCoupon(){
   S.coupons.unshift({code,type:"percent",value:Math.min(90,val),on:true,used:0});save();admCoupons();toast("اتعمل الكوبون "+code+" ✓");
 }
 init();
+(function(){const end=new Date();end.setHours(23,59,59,999);
+function tick(){let d=Math.max(0,end-new Date());const h=Math.floor(d/3.6e6),mi=Math.floor(d%3.6e6/6e4),se=Math.floor(d%6e4/1e3);
+const el=document.getElementById("countdown");if(el)el.textContent="عرض النهاردة بيخلص كمان "+h+" ساعة و"+mi+" دقيقة و"+se+" ثانية";}
+tick();setInterval(tick,1000)})();
 </script>
 </body>
 </html>
